@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}{{ scene.name }} - English Flow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ scene.icon }} {{ scene.name }}</h2>
+    <p>{{ scene.description }}</p>
+</div>
+
+<div class="sentences-list">
+    {% for sentence in sentences %}
+    <div class="sentence-card {% if sentence.id in completed_ids %}completed{% endif %}"
+         data-sentence-id="{{ sentence.id }}" data-scene-id="{{ scene.id }}">
+        <div class="sentence-en">
+            {% if sentence.blank_word %}
+            <span class="sentence-text">
+                {{ sentence.sentence_en | replace('___', '<input type="text" class="blank-input" placeholder="..." autocomplete="off">') | safe }}
+            </span>
+            <button class="check-btn btn-primary">Check</button>
+            {% else %}
+            <span class="sentence-text">{{ sentence.sentence_en }}</span>
+            {% endif %}
+        </div>
+        <div class="sentence-cn">{{ sentence.sentence_cn }}</div>
+        <div class="sentence-feedback"></div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="scene-nav">
+    <a href="/" class="btn-secondary">&larr; Back to Scenes</a>
+    <a href="/dialogue/{{ scene.id }}" class="btn-primary">Try Dialogue Mode &rarr;</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.check-btn').forEach(btn => {
+    btn.addEventListener('click', async function() {
+        const card = this.closest('.sentence-card');
+        if (card.classList.contains('completed')) return;
+
+        const sentenceId = parseInt(card.dataset.sentenceId);
+        const sceneId = parseInt(card.dataset.sceneId);
+        const input = card.querySelector('.blank-input');
+        const feedback = card.querySelector('.sentence-feedback');
+        const answer = input.value.trim();
+
+        if (!answer) return;
+
+        const resp = await fetch('/api/check_answer', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                sentence_id: sentenceId,
+                answer: answer,
+                scene_id: sceneId
+            })
+        });
+        const data = await resp.json();
+
+        if (data.correct) {
+            input.disabled = true;
+            input.classList.add('correct');
+            card.classList.add('completed');
+            feedback.innerHTML = '<span class="feedback-correct">&check; Correct! +10 pts</span>';
+        } else {
+            input.classList.add('wrong');
+            feedback.innerHTML = '<span class="feedback-wrong">&cross; Answer: <strong>' + data.correct_answer + '</strong></span>';
+            setTimeout(() => input.classList.remove('wrong'), 1500);
+        }
+    });
+});
+
+document.querySelectorAll('.blank-input').forEach(input => {
+    input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            this.closest('.sentence-card').querySelector('.check-btn').click();
+        }
+    });
+});
+</script>
+{% endblock %}

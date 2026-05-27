@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Radio - English Flow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>&#128251; Passive Input Radio</h2>
+    <p>Just listen and absorb. No effort required. Let English surround you.</p>
+</div>
+
+<div class="level-filter">
+    <span>Level: </span>
+    <a href="/radio?level=1" class="level-tag {% if current_level == 1 %}active{% endif %}">Lv.1 (1k)</a>
+    <a href="/radio?level=2" class="level-tag {% if current_level == 2 %}active{% endif %}">Lv.2 (2k)</a>
+    <a href="/radio?level=3" class="level-tag {% if current_level == 3 %}active{% endif %}">Lv.3 (3k)</a>
+    <a href="/radio?level=4" class="level-tag {% if current_level == 4 %}active{% endif %}">Lv.4 (5k)</a>
+    <a href="/radio?level=5" class="level-tag {% if current_level == 5 %}active{% endif %}">Lv.5 (7k)</a>
+</div>
+
+<div class="radio-player">
+    <div class="radio-display" id="radio-display">
+        <div class="radio-emoji" id="radio-emoji">{{ words[0].emoji if words else '&#127911;' }}</div>
+        <div class="radio-word" id="radio-word">{{ words[0].word if words else 'Loading...' }}</div>
+        <div class="radio-meaning" id="radio-meaning">{{ words[0].meaning_cn if words else '' }}</div>
+        <div class="radio-example" id="radio-example">{{ words[0].example_en if words else '' }}</div>
+    </div>
+
+    <div class="radio-controls">
+        <button id="play-btn" class="btn-primary">&#9654; Play</button>
+        <button id="pause-btn" class="btn-secondary">&#10074;&#10074; Pause</button>
+        <button id="next-btn" class="btn-secondary">&#9654;&#9654; Next</button>
+        <button id="speak-btn" class="btn-secondary">&#128266; Speak</button>
+    </div>
+
+    <div class="radio-settings">
+        <label>
+            Interval (seconds):
+            <input type="number" id="interval-input" value="5" min="2" max="30" style="width:70px">
+        </label>
+    </div>
+
+    <div class="radio-playlist">
+        <h3>Playlist</h3>
+        <div class="word-list">
+            {% for w in words %}
+            <div class="word-item {% if loop.first %}active{% endif %}" data-index="{{ loop.index0 }}">
+                <span class="word-emoji">{{ w.emoji }}</span>
+                <span class="word-text">{{ w.word }}</span>
+                <span class="word-meaning-cn">{{ w.meaning_cn }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const words = {{ words | tojson | safe }};
+let currentIndex = 0;
+let isPlaying = false;
+let intervalId = null;
+
+const radioEmoji = document.getElementById('radio-emoji');
+const radioWord = document.getElementById('radio-word');
+const radioMeaning = document.getElementById('radio-meaning');
+const radioExample = document.getElementById('radio-example');
+const wordItems = document.querySelectorAll('.word-item');
+
+function updateDisplay(index) {
+    if (index >= words.length) index = 0;
+    currentIndex = index;
+
+    const w = words[index];
+    radioEmoji.textContent = w.emoji || '';
+    radioWord.textContent = w.word;
+    radioMeaning.textContent = w.meaning_cn;
+    radioExample.textContent = w.example_en || '';
+
+    wordItems.forEach(item => item.classList.remove('active'));
+    const activeItem = document.querySelector('.word-item[data-index="' + index + '"]');
+    if (activeItem) {
+        activeItem.classList.add('active');
+        activeItem.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    }
+}
+
+function speakWord() {
+    const w = words[currentIndex];
+    if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(w.word);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        speechSynthesis.speak(utterance);
+    }
+}
+
+document.getElementById('play-btn').addEventListener('click', () => {
+    if (isPlaying) return;
+    isPlaying = true;
+    const interval = parseInt(document.getElementById('interval-input').value) * 1000;
+    updateDisplay(currentIndex);
+    speakWord();
+    intervalId = setInterval(() => {
+        currentIndex = (currentIndex + 1) % words.length;
+        updateDisplay(currentIndex);
+        speakWord();
+    }, interval);
+});
+
+document.getElementById('pause-btn').addEventListener('click', () => {
+    isPlaying = false;
+    if (intervalId) clearInterval(intervalId);
+    speechSynthesis.cancel();
+});
+
+document.getElementById('next-btn').addEventListener('click', () => {
+    currentIndex = (currentIndex + 1) % words.length;
+    updateDisplay(currentIndex);
+    if (isPlaying) speakWord();
+});
+
+document.getElementById('speak-btn').addEventListener('click', speakWord);
+
+wordItems.forEach(item => {
+    item.addEventListener('click', () => {
+        const index = parseInt(item.dataset.index);
+        updateDisplay(index);
+        speakWord();
+    });
+});
+</script>
+{% endblock %}

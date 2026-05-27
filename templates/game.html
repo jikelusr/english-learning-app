@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Word Game - English Flow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>&#127918; Word Guessing Game</h2>
+    <p>Match words with emojis, sounds, and meanings. Learn while playing.</p>
+</div>
+
+<div class="game-container">
+    <div class="game-type-selector">
+        <button data-type="image_match" class="game-type-btn active">&#127912; Emoji &rarr; Word</button>
+        <button data-type="listen_match" class="game-type-btn">&#128066; Listen &rarr; Emoji</button>
+        <button data-type="meaning_match" class="game-type-btn">&#128214; Word &rarr; Meaning</button>
+    </div>
+
+    <div id="game-area" class="game-area">
+        <div class="loading">Loading question...</div>
+    </div>
+
+    <div class="game-footer">
+        <div class="score-area">Score: <span id="score">0</span></div>
+        <div class="streak-area">Streak: <span id="streak">0</span></div>
+        <button id="skip-btn" class="btn-secondary">Skip</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentGameType = 'image_match';
+let currentQuestion = null;
+let score = 0;
+let streak = 0;
+let loading = false;
+
+async function loadQuestion() {
+    if (loading) return;
+    loading = true;
+
+    const area = document.getElementById('game-area');
+    area.innerHTML = '<div class="loading">Loading...</div>';
+
+    try {
+        const resp = await fetch('/api/get_game_question?type=' + currentGameType);
+        currentQuestion = await resp.json();
+
+        if (currentQuestion.error) {
+            area.innerHTML = '<p class="feedback-wrong">' + currentQuestion.error + '</p>';
+            return;
+        }
+        renderQuestion();
+    } catch (e) {
+        area.innerHTML = '<p class="feedback-wrong">Network error. Please try again.</p>';
+    }
+    loading = false;
+}
+
+function renderQuestion() {
+    const area = document.getElementById('game-area');
+    const q = currentQuestion;
+
+    if (q.type === 'image_match') {
+        area.innerHTML =
+            '<div class="question-emoji">' + q.emoji + '</div>' +
+            '<p class="question-prompt">Choose the matching word:</p>' +
+            '<div class="options">' +
+                q.options.map(opt =>
+                    '<button class="option-btn" data-value="' + opt + '">' + opt + '</button>'
+                ).join('') +
+            '</div>' +
+            '<div class="meaning-hint">Hint: ' + q.meaning + '</div>';
+    }
+    else if (q.type === 'listen_match') {
+        area.innerHTML =
+            '<button id="play-audio-btn" class="btn-primary big-audio-btn">&#128266; Listen to the Word</button>' +
+            '<p class="question-prompt">Choose the matching emoji:</p>' +
+            '<div class="options emoji-options">' +
+                q.options.map(opt =>
+                    '<button class="option-btn emoji-btn" data-value="' + opt + '">' + opt + '</button>'
+                ).join('') +
+            '</div>' +
+            '<div class="meaning-hint">Hint: ' + q.meaning + '</div>';
+
+        document.getElementById('play-audio-btn').addEventListener('click', () => {
+            if ('speechSynthesis' in window) {
+                speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(q.audio_text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('Pronunciation: ' + q.audio_text);
+            }
+        });
+    }
+    else if (q.type === 'meaning_match') {
+        area.innerHTML =
+            '<div class="question-word">' + q.question + '</div>' +
+            '<p class="question-prompt">Choose the correct meaning:</p>' +
+            '<div class="options">' +
+                q.options.map(opt =>
+                    '<button class="option-btn" data-value="' + opt + '">' + opt + '</button>'
+                ).join('') +
+            '</div>';
+    }
+
+    document.querySelectorAll('#game-area .option-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            if (this.classList.contains('correct') || this.classList.contains('wrong')) return;
+
+            const selected = this.dataset.value;
+            const isCorrect = (q.type === 'listen_match')
+                ? (selected === q.correct_emoji)
+                : (selected === q.correct);
+
+            document.querySelectorAll('#game-area .option-btn').forEach(b => {
+                b.style.pointerEvents = 'none';
+                const val = b.dataset.value;
+                const correctVal = q.type === 'listen_match' ? q.correct_emoji : q.correct;
+                if (val === correctVal) b.classList.add('correct');
+            });
+
+            if (isCorrect) {
+                this.classList.add('correct');
+                score += 10;
+                streak += 1;
+                document.getElementById('score').textContent = score;
+                document.getElementById('streak').textContent = streak;
+            } else {
+                this.classList.add('wrong');
+                streak = 0;
+                document.getElementById('streak').textContent = streak;
+            }
+
+            setTimeout(loadQuestion, 1500);
+        });
+    });
+}
+
+document.querySelectorAll('.game-type-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.game-type-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        currentGameType = this.dataset.type;
+        score = 0;
+        streak = 0;
+        document.getElementById('score').textContent = '0';
+        document.getElementById('streak').textContent = '0';
+        loadQuestion();
+    });
+});
+
+document.getElementById('skip-btn').addEventListener('click', loadQuestion);
+
+loadQuestion();
+</script>
+{% endblock %}

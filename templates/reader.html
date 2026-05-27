@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Reader - English Flow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>&#128214; Immersive Reader</h2>
+    <p>Paste any English text. Core vocabulary is highlighted. Rare words get simplified.</p>
+</div>
+
+<div class="reader-container">
+    <div class="reader-input-area">
+        <textarea id="input-text" rows="12"
+            placeholder="Paste an English article, email, or news snippet here...&#10;&#10;Example: I would like to purchase a ticket for the concert this weekend. Could you demonstrate how to utilize the online booking system?"></textarea>
+        <button id="process-btn" class="btn-primary">Analyze Text</button>
+    </div>
+
+    <div id="result-area" style="display:none">
+        <div class="reader-result-section">
+            <h3>Result <span class="core-count" id="core-count"></span></h3>
+            <div id="highlighted-text" class="highlighted-text"></div>
+        </div>
+
+        <div id="replacements-section" class="replacements-section" style="display:none">
+            <h4>Simplification Suggestions</h4>
+            <ul id="replacements-list"></ul>
+        </div>
+
+        <div class="reader-dict-section">
+            <h4>Look Up Any Word</h4>
+            <div class="dict-search">
+                <input type="text" id="dict-word-input" placeholder="Type a word...">
+                <button id="lookup-btn" class="btn-secondary">Search Dictionary</button>
+            </div>
+            <div id="dict-result"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('process-btn').addEventListener('click', async () => {
+    const text = document.getElementById('input-text').value;
+    if (!text.trim()) return;
+
+    document.getElementById('process-btn').textContent = 'Processing...';
+    document.getElementById('process-btn').disabled = true;
+
+    const resp = await fetch('/api/process_text', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({text: text})
+    });
+    const data = await resp.json();
+
+    document.getElementById('highlighted-text').innerHTML = data.highlighted;
+    document.getElementById('core-count').textContent =
+        '(' + data.core_word_count + ' core words in vocabulary)';
+    document.getElementById('result-area').style.display = 'block';
+
+    const replacementsList = document.getElementById('replacements-list');
+    replacementsList.innerHTML = '';
+    const replKeys = Object.keys(data.replacements);
+    if (replKeys.length > 0) {
+        document.getElementById('replacements-section').style.display = 'block';
+        for (const [rare, simple] of Object.entries(data.replacements)) {
+            const li = document.createElement('li');
+            li.innerHTML = '<span class="rare-word">' + rare + '</span> &rarr; <span class="simple-word">' + simple + '</span>';
+            replacementsList.appendChild(li);
+        }
+    } else {
+        document.getElementById('replacements-section').style.display = 'none';
+    }
+
+    document.getElementById('process-btn').textContent = 'Analyze Text';
+    document.getElementById('process-btn').disabled = false;
+});
+
+document.getElementById('lookup-btn').addEventListener('click', async () => {
+    const word = document.getElementById('dict-word-input').value.trim();
+    if (!word) return;
+
+    const dictResult = document.getElementById('dict-result');
+    dictResult.innerHTML = '<p>Searching...</p>';
+
+    const resp = await fetch('/api/external/dictionary?word=' + encodeURIComponent(word));
+    const data = await resp.json();
+
+    if (data.error) {
+        dictResult.innerHTML = '<p class="feedback-wrong">Not found: ' + data.error + '</p>';
+    } else {
+        dictResult.innerHTML =
+            '<div class="dict-entry">' +
+            '<h4>' + data.word + '</h4>' +
+            '<p>Phonetic: <em>' + (data.phonetic || 'N/A') + '</em></p>' +
+            '<p>' + data.definition + '</p>' +
+            '<small>Source: ' + (data.source || 'Free Dictionary API') + '</small>' +
+            '</div>';
+    }
+});
+
+document.getElementById('dict-word-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        document.getElementById('lookup-btn').click();
+    }
+});
+</script>
+{% endblock %}

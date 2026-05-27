@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Scene Select - English Flow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Choose a Real-Life Scene</h1>
+    <p>No memorization. Just immerse yourself in everyday situations.</p>
+</div>
+
+<div class="scene-grid">
+    {% for scene in scenes %}
+    <div class="scene-card-group">
+        <a href="/scene/{{ scene.id }}" class="scene-card">
+            <div class="scene-icon">{{ scene.icon }}</div>
+            <h3>{{ scene.name }}</h3>
+            <p>{{ scene.description }}</p>
+            <div class="difficulty">
+                {% for i in range(scene.difficulty) %}&#9733;{% endfor %}
+                {% for i in range(3 - scene.difficulty) %}&#9734;{% endfor %}
+            </div>
+            {% if progress.get(scene.id) %}
+            <div class="progress-badge">Score: {{ progress[scene.id].score }}</div>
+            {% endif %}
+        </a>
+        <a href="/dialogue/{{ scene.id }}" class="scene-card dialogue-card">
+            <div class="scene-icon">&#128172;</div>
+            <h3>{{ scene.name }} &middot; Dialogue</h3>
+            <p>Choose your responses &mdash; practice real conversation</p>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

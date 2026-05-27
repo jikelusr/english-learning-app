@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Dialogue - {{ scene.name }} - English Flow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>&#128172; {{ scene.name }} &middot; Dialogue Tree</h2>
+    <p>Read the conversation and choose how to respond.</p>
+</div>
+
+<div class="dialogue-container" id="dialogue-container">
+    <div class="dialogue-history" id="dialogue-history"></div>
+
+    <div class="dialogue-current" id="dialogue-current">
+        <div class="dialogue-bubble" id="current-bubble">
+            <div class="speaker-label" id="current-speaker"></div>
+            <div class="dialogue-text-en" id="current-text-en"></div>
+            <div class="dialogue-text-cn" id="current-text-cn"></div>
+        </div>
+    </div>
+
+    <div class="dialogue-options" id="dialogue-options">
+        <button class="option-btn" data-choice="A" id="opt-a" style="display:none"></button>
+        <button class="option-btn" data-choice="B" id="opt-b" style="display:none"></button>
+        <button class="option-btn" data-choice="C" id="opt-c" style="display:none"></button>
+    </div>
+
+    <div id="dialogue-end" style="display:none" class="dialogue-end">
+        <p>Conversation complete! &#127881;</p>
+        <button class="btn-primary" onclick="location.reload()">Start Over</button>
+        <a href="/scene/{{ scene.id }}" class="btn-secondary">Back to Scene</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const dialogueHistory = document.getElementById('dialogue-history');
+const currentSpeaker = document.getElementById('current-speaker');
+const currentTextEn = document.getElementById('current-text-en');
+const currentTextCn = document.getElementById('current-text-cn');
+const dialogueOptions = document.getElementById('dialogue-options');
+const dialogueEnd = document.getElementById('dialogue-end');
+
+function showNode(node) {
+    currentSpeaker.textContent = node.speaker === 'A' ? 'Speaker A' : 'Speaker B';
+    currentSpeaker.className = 'speaker-label speaker-' + node.speaker.toLowerCase();
+    currentTextEn.textContent = node.text_en;
+    currentTextCn.textContent = node.text_cn;
+
+    document.getElementById('opt-a').style.display = 'none';
+    document.getElementById('opt-b').style.display = 'none';
+    document.getElementById('opt-c').style.display = 'none';
+
+    if (node.options && !node.is_end) {
+        if (node.options.A) {
+            const btn = document.getElementById('opt-a');
+            btn.textContent = 'A: ' + node.options.A;
+            btn.style.display = 'block';
+        }
+        if (node.options.B) {
+            const btn = document.getElementById('opt-b');
+            btn.textContent = 'B: ' + node.options.B;
+            btn.style.display = 'block';
+        }
+        if (node.options.C) {
+            const btn = document.getElementById('opt-c');
+            btn.textContent = 'C: ' + node.options.C;
+            btn.style.display = 'block';
+        }
+        dialogueOptions.style.display = 'flex';
+        dialogueEnd.style.display = 'none';
+    } else {
+        dialogueOptions.style.display = 'none';
+        dialogueEnd.style.display = 'block';
+    }
+}
+
+function addToHistory(speaker, text) {
+    const div = document.createElement('div');
+    div.className = 'history-item speaker-' + speaker.toLowerCase();
+    div.innerHTML = '<span class="history-speaker">' + (speaker === 'A' ? 'A' : 'B') + '</span>: ' + text;
+    dialogueHistory.appendChild(div);
+    dialogueHistory.scrollTop = dialogueHistory.scrollHeight;
+}
+
+document.querySelectorAll('.option-btn').forEach(btn => {
+    btn.addEventListener('click', async function() {
+        const choice = this.dataset.choice;
+        const nodeId = parseInt(this.dataset.nodeId);
+
+        const resp = await fetch('/api/dialogue_choice', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({node_id: nodeId, choice: choice})
+        });
+        const data = await resp.json();
+
+        const currentNodeEl = document.getElementById('current-bubble');
+        addToHistory(
+            currentSpeaker.textContent.includes('A') ? 'A' : 'B',
+            currentTextEn.textContent
+        );
+        addToHistory('You', this.textContent.replace(/^.: /, ''));
+
+        if (data.is_end) {
+            dialogueOptions.style.display = 'none';
+            dialogueEnd.style.display = 'block';
+        } else if (data.next_node) {
+            document.querySelectorAll('.option-btn').forEach(b => {
+                b.dataset.nodeId = data.next_node.id;
+            });
+            showNode(data.next_node);
+        }
+    });
+});
+
+document.querySelectorAll('.option-btn').forEach(b => {
+    b.dataset.nodeId = '{{ start_node.id }}';
+});
+showNode({
+    speaker: '{{ start_node.speaker }}',
+    text_en: '{{ start_node.text_en | e }}',
+    text_cn: '{{ start_node.text_cn | e }}',
+    options: {
+        A: '{{ start_node.option_a_text or "" }}',
+        B: '{{ start_node.option_b_text or "" }}',
+        C: '{{ start_node.option_c_text or "" }}'
+    },
+    is_end: {{ 'true' if start_node.is_end else 'false' }}
+});
+</script>
+{% endblock %}

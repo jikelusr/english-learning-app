@@ -1,0 +1,733 @@
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: #fff;
+    color: #111;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* ---- Navbar ---- */
+.navbar {
+    border-bottom: 2px solid #111;
+    padding: 1rem 2rem;
+    background: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-brand {
+    font-size: 1.4rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: #111;
+    letter-spacing: -0.5px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 0;
+}
+
+.nav-links a {
+    margin-left: 2rem;
+    text-decoration: none;
+    color: #111;
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    padding-bottom: 0.25rem;
+    transition: border-color 0.15s;
+}
+
+.nav-links a:hover {
+    border-bottom-color: #111;
+}
+
+/* ---- Container ---- */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.page-header h1,
+.page-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.page-header p {
+    color: #555;
+    font-size: 1.05rem;
+}
+
+/* ---- Buttons ---- */
+.btn-primary,
+.btn-secondary {
+    display: inline-block;
+    padding: 0.65rem 1.4rem;
+    border: 2px solid #111;
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: inherit;
+    transition: all 0.15s;
+    text-decoration: none;
+    color: #111;
+}
+
+.btn-primary {
+    background: #111;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: #333;
+    border-color: #333;
+}
+
+.btn-secondary:hover {
+    background: #f4f4f4;
+}
+
+.btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ---- Inputs ---- */
+input[type="text"],
+input[type="number"],
+textarea {
+    border: 2px solid #111;
+    padding: 0.55rem 0.75rem;
+    font-family: inherit;
+    font-size: 1rem;
+    background: #fff;
+    color: #111;
+    outline: none;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+textarea:focus {
+    border-color: #333;
+    background: #fafafa;
+}
+
+textarea {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1rem;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+/* ---- Scene Cards ---- */
+.scene-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+}
+
+.scene-card-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.scene-card {
+    background: #fff;
+    border: 2px solid #111;
+    padding: 1.5rem;
+    text-decoration: none;
+    color: #111;
+    transition: transform 0.15s, background 0.15s;
+    display: block;
+}
+
+.scene-card:hover {
+    transform: translateY(-3px);
+    background: #fafafa;
+}
+
+.dialogue-card {
+    border-left: 4px solid #666;
+}
+
+.scene-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.scene-card h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.35rem;
+}
+
+.scene-card p {
+    color: #555;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.difficulty {
+    font-size: 0.85rem;
+    color: #888;
+    letter-spacing: 2px;
+}
+
+.progress-badge {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #555;
+}
+
+/* ---- Scene Learning ---- */
+.sentences-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.sentence-card {
+    border: 2px solid #111;
+    padding: 1.25rem;
+    transition: border-color 0.2s;
+}
+
+.sentence-card.completed {
+    border-color: #4a4;
+    background: #f8fff8;
+}
+
+.sentence-en {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
+}
+
+.sentence-text {
+    font-size: 1.1rem;
+    font-weight: 500;
+    flex: 1;
+}
+
+.blank-input {
+    width: 130px;
+    text-align: center;
+    font-weight: 600;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.blank-input.correct {
+    border-color: #4a4;
+    background: #e8ffe8;
+}
+
+.blank-input.wrong {
+    border-color: #c44;
+    background: #ffe8e8;
+}
+
+.sentence-cn {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.sentence-feedback {
+    margin-top: 0.5rem;
+    font-weight: 600;
+}
+
+.feedback-correct { color: #2a2; }
+.feedback-wrong { color: #c44; }
+
+.scene-nav {
+    display: flex;
+    justify-content: space-between;
+    max-width: 800px;
+    margin: 2rem auto 0;
+}
+
+/* ---- Dialogue ---- */
+.dialogue-container {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.dialogue-history {
+    border: 2px solid #111;
+    padding: 1rem;
+    height: 250px;
+    overflow-y: auto;
+    margin-bottom: 1rem;
+}
+
+.history-item {
+    padding: 0.35rem 0;
+    font-size: 0.9rem;
+}
+
+.history-item.speaker-a { color: #333; }
+.history-item.speaker-b { color: #333; }
+.history-item.speaker-you { color: #666; font-style: italic; }
+
+.history-speaker {
+    font-weight: 700;
+    margin-right: 0.5rem;
+}
+
+.dialogue-current {
+    margin-bottom: 1rem;
+}
+
+.dialogue-bubble {
+    border: 2px solid #111;
+    padding: 1.5rem;
+    background: #fafafa;
+}
+
+.speaker-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+    color: #555;
+}
+
+.speaker-a { color: #333; }
+.speaker-b { color: #555; }
+
+.dialogue-text-en {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+}
+
+.dialogue-text-cn {
+    font-size: 0.95rem;
+    color: #666;
+}
+
+.dialogue-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.dialogue-options .option-btn {
+    padding: 0.75rem 1rem;
+    border: 2px solid #111;
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-family: inherit;
+    text-align: left;
+    transition: all 0.15s;
+}
+
+.dialogue-options .option-btn:hover {
+    background: #111;
+    color: #fff;
+}
+
+.dialogue-end {
+    text-align: center;
+    padding: 2rem;
+    border: 2px solid #111;
+    background: #fafafa;
+}
+
+.dialogue-end p {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+}
+
+.dialogue-end .btn-primary {
+    margin-right: 0.5rem;
+}
+
+/* ---- Radio ---- */
+.level-filter {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    justify-content: center;
+    font-weight: 600;
+}
+
+.level-tag {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    border: 2px solid #111;
+    text-decoration: none;
+    color: #111;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.15s;
+}
+
+.level-tag.active,
+.level-tag:hover {
+    background: #111;
+    color: #fff;
+}
+
+.radio-player {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.radio-display {
+    border: 2px solid #111;
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 1rem;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.radio-emoji {
+    font-size: 4rem;
+    margin-bottom: 0.75rem;
+}
+
+.radio-word {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+}
+
+.radio-meaning {
+    font-size: 1.1rem;
+    color: #555;
+    margin-bottom: 0.5rem;
+}
+
+.radio-example {
+    font-size: 0.95rem;
+    color: #888;
+    font-style: italic;
+    max-width: 500px;
+}
+
+.radio-controls {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+.radio-settings {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.word-list {
+    border: 2px solid #111;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.word-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    border-bottom: 1px solid #e5e5e5;
+    transition: background 0.1s;
+}
+
+.word-item:last-child { border-bottom: none; }
+.word-item:hover { background: #f4f4f4; }
+.word-item.active { background: #111; color: #fff; }
+
+.word-emoji { font-size: 1.3rem; width: 2rem; text-align: center; }
+.word-text { font-weight: 600; flex: 1; }
+.word-meaning-cn { color: #888; font-size: 0.85rem; }
+.word-item.active .word-meaning-cn { color: #ccc; }
+
+/* ---- Reader ---- */
+.reader-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.reader-input-area {
+    margin-bottom: 1.5rem;
+}
+
+.reader-input-area textarea {
+    margin-bottom: 0.75rem;
+}
+
+.reader-result-section {
+    margin-bottom: 1.5rem;
+}
+
+.core-count {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: #888;
+}
+
+.highlighted-text {
+    border: 2px solid #111;
+    padding: 1.5rem;
+    margin: 0.75rem 0;
+    line-height: 1.9;
+    font-size: 1.05rem;
+    white-space: pre-wrap;
+}
+
+mark.core-word {
+    background: #e0e0e0;
+    font-weight: 700;
+    padding: 0.1em 0.3em;
+}
+
+.replacements-section {
+    margin-bottom: 1.5rem;
+}
+
+.replacements-section ul {
+    list-style: none;
+    padding: 0;
+}
+
+.replacements-section li {
+    padding: 0.4rem 0;
+    font-size: 0.95rem;
+}
+
+.rare-word {
+    color: #c44;
+    font-weight: 600;
+    text-decoration: line-through;
+}
+
+.simple-word {
+    color: #2a2;
+    font-weight: 600;
+}
+
+.reader-dict-section {
+    border-top: 2px solid #eee;
+    padding-top: 1.5rem;
+}
+
+.dict-search {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.dict-search input {
+    flex: 1;
+}
+
+.dict-entry {
+    border: 2px solid #111;
+    padding: 1rem;
+    background: #fafafa;
+}
+
+.dict-entry h4 {
+    font-size: 1.2rem;
+    margin-bottom: 0.3rem;
+}
+
+.dict-entry p {
+    margin-bottom: 0.3rem;
+}
+
+.dict-entry small {
+    color: #888;
+}
+
+/* ---- Game ---- */
+.game-container {
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+.game-type-selector {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
+.game-type-btn {
+    padding: 0.5rem 1rem;
+    border: 2px solid #111;
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: inherit;
+    transition: all 0.15s;
+}
+
+.game-type-btn.active,
+.game-type-btn:hover {
+    background: #111;
+    color: #fff;
+}
+
+.game-area {
+    border: 2px solid #111;
+    padding: 2rem;
+    text-align: center;
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.question-emoji {
+    font-size: 5rem;
+    margin-bottom: 1rem;
+    line-height: 1;
+}
+
+.question-word {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.question-prompt {
+    font-size: 1rem;
+    color: #555;
+    margin-bottom: 1rem;
+}
+
+.meaning-hint {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: #888;
+}
+
+.options {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.option-btn {
+    padding: 0.7rem 1.3rem;
+    border: 2px solid #111;
+    background: #fff;
+    cursor: pointer;
+    font-size: 1rem;
+    font-family: inherit;
+    font-weight: 500;
+    transition: all 0.15s;
+}
+
+.option-btn:hover {
+    background: #111;
+    color: #fff;
+}
+
+.option-btn.correct {
+    background: #2a2;
+    color: #fff;
+    border-color: #2a2;
+}
+
+.option-btn.wrong {
+    background: #c44;
+    color: #fff;
+    border-color: #c44;
+}
+
+.emoji-options .emoji-btn {
+    font-size: 2rem;
+    padding: 0.5rem 1rem;
+    min-width: 70px;
+}
+
+.big-audio-btn {
+    font-size: 1.2rem;
+    padding: 1rem 2rem;
+    margin-bottom: 1rem;
+}
+
+.game-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.score-area,
+.streak-area {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.streak-area {
+    color: #555;
+}
+
+.loading {
+    color: #888;
+    font-style: italic;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+    .container { padding: 1rem; }
+    .nav-container { flex-direction: column; gap: 0.5rem; }
+    .nav-links a { margin-left: 1rem; font-size: 0.9rem; }
+    .scene-grid { grid-template-columns: 1fr; }
+    .page-header h2 { font-size: 1.5rem; }
+    .radio-display { padding: 1.25rem; }
+    .radio-emoji { font-size: 3rem; }
+    .radio-word { font-size: 1.4rem; }
+    .options { flex-direction: column; align-items: center; }
+    .game-type-selector { flex-wrap: wrap; }
+}
